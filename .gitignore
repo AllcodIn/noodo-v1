@@ -1,0 +1,18 @@
+# Environnement & Secrets
+.env
+*.log
+
+# Backend (Java / Spring Boot)
+noodo-backend/target/
+noodo-backend/.mvn/
+noodo-backend/.idea/
+*.jar
+
+# Frontend (Angular)
+noodo-frontend/node_modules/
+noodo-frontend/dist/
+noodo-frontend/.angular/
+
+# OS
+.DS_Store
+Thumbs.db
