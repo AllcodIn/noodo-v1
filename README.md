@@ -28,3 +28,8 @@ npm install
 ng serve
 ```
 *Application accessible sur : `http://localhost:4200`*
+
+## Identifiants de démonstration (Compte MOA QUALISER)
+- **Téléphone :** `+22670000001`
+- **Mot de passe :** `Qualiser2026`
+- **Données préchargées :** Opérations du jour (« J'ai reçu » / « J'ai payé »), Budget *Courses & Ingrédients* à **82 %** (alerte orange), Facture SONABEL en retard (`50 000 FCFA` restants), 2 Nœuds d'épargne actifs.
