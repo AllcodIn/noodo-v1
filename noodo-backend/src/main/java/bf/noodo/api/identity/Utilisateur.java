@@ -20,9 +20,12 @@ public class Utilisateur {
     @JsonIgnore
     @Column(nullable = false)
     private String motDePasseHash;
+    @Builder.Default
     @Column(nullable = false)
     private String offre = "GRATUIT";
+    @Builder.Default
     @Column(nullable = false)
     private String role = "UTILISATRICE";
+    @Builder.Default
     private Instant dateCreation = Instant.now();
 }
