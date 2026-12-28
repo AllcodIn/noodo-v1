@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ApiService } from '../core/api.service';
 
@@ -23,13 +23,17 @@ import { ApiService } from '../core/api.service';
 export class EpargneComponent implements OnInit {
   noeuds: any[] = [];
   erreur = '';
-  constructor(private api: ApiService) {}
-  async ngOnInit() { this.noeuds = await this.api.getNoeuds(); }
+  constructor(private api: ApiService, private cdr: ChangeDetectorRef) {}
+  async ngOnInit() {
+    this.noeuds = await this.api.getNoeuds();
+    this.cdr.detectChanges();
+  }
   async epargner(n: any) {
     const m = prompt(`Combien avez-vous mis de côté pour "${n.nom}" (FCFA) ?`, '10000');
     if (!m) return;
     await this.api.addVersementNoeud(n.id, Number(m));
     this.noeuds = await this.api.getNoeuds();
+    this.cdr.detectChanges();
   }
   async creerNoeud() {
     this.erreur = '';
@@ -37,5 +41,6 @@ export class EpargneComponent implements OnInit {
       await this.api.addNoeud({ type: 'NOEUD', nom: 'Nœud : Épargne Tabaski', objectifFcfa: 80000 });
       this.noeuds = await this.api.getNoeuds();
     } catch (e: any) { this.erreur = e?.error?.erreur || 'Limite atteinte'; }
+    this.cdr.detectChanges();
   }
 }
