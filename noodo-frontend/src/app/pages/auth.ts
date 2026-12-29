@@ -14,120 +14,121 @@ type AuthTab = 'login' | 'register';
   imports: [ReactiveFormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="flex min-h-dvh flex-col bg-[#FFF4E6]">
-      <section class="relative overflow-hidden bg-[#14305C] px-6 pb-10 pt-10 text-white">
-        <svg
-          class="pointer-events-none absolute -right-10 -top-10 h-44 w-44 opacity-15"
-          viewBox="0 0 180 180"
-          fill="none"
-          aria-hidden="true"
-        >
-          <circle cx="90" cy="90" r="80" stroke="#FF7900" stroke-width="2" />
-          <circle cx="90" cy="90" r="56" stroke="#FFF4E6" stroke-width="1.5" />
-          <circle cx="90" cy="90" r="32" stroke="#FF7900" stroke-width="1.5" />
-        </svg>
-
-        <div class="relative z-10 flex items-center gap-3">
-          <svg
-            width="44"
-            height="44"
-            viewBox="0 0 32 32"
-            fill="none"
-            aria-hidden="true"
-            class="shrink-0 shadow-sm rounded-xl"
-          >
-            <rect width="32" height="32" rx="9" fill="#FF7900" />
-            <path
-              d="M9.5 22V10L16.5 18.5V10M16.5 22L22.5 14"
-              stroke="#FFFFFF"
-              stroke-width="2.6"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-            <circle cx="22.5" cy="10.5" r="2.2" fill="#FFF4E6" />
-          </svg>
-          <div>
-            <h1 class="text-[26px] font-extrabold leading-none tracking-tight text-white">
-              NOODO
-            </h1>
-            <p class="mt-1 text-xs font-medium text-white/75">Burkina Faso · FCFA</p>
-          </div>
-        </div>
-
-        <p class="relative z-10 mt-6 max-w-[300px] text-[20px] font-bold leading-snug text-white">
-          Pilotez vos recettes, dépenses et objectifs en toute simplicité.
-        </p>
-      </section>
-
-      <section class="-mt-5 flex-1 px-4 pb-8">
-        <div class="relative z-10 rounded-2xl bg-white p-5 shadow-[0_10px_30px_rgba(20,48,92,0.08)]">
-          <div class="mb-5 grid grid-cols-2 gap-1 rounded-xl bg-[#FFF4E6] p-1">
-            <button
-              type="button"
-              (click)="switchTab('login')"
-              class="min-h-[42px] rounded-lg px-3 text-sm font-semibold transition-all duration-150 whitespace-nowrap"
-              [class]="
-                activeTab() === 'login'
-                  ? 'bg-[#14305C] text-white shadow-sm'
-                  : 'text-[#14305C]/70 hover:text-[#14305C]'
-              "
+    <div class="flex min-h-screen items-center justify-center bg-[#FFF4E6] px-4 py-8">
+      <div class="w-full max-w-[388px]">
+        <div class="overflow-hidden rounded-2xl bg-white shadow-[0_14px_36px_rgba(20,48,92,0.1)]">
+          <section class="relative overflow-hidden bg-[#14305C] px-6 py-6 text-white">
+            <svg
+              class="pointer-events-none absolute -right-10 -top-10 h-36 w-36 opacity-15"
+              viewBox="0 0 180 180"
+              fill="none"
+              aria-hidden="true"
             >
-              Connexion
-            </button>
-            <button
-              type="button"
-              (click)="switchTab('register')"
-              class="min-h-[42px] rounded-lg px-3 text-sm font-semibold transition-all duration-150 whitespace-nowrap"
-              [class]="
-                activeTab() === 'register'
-                  ? 'bg-[#14305C] text-white shadow-sm'
-                  : 'text-[#14305C]/70 hover:text-[#14305C]'
-              "
-            >
-              Inscription
-            </button>
-          </div>
+              <circle cx="90" cy="90" r="80" stroke="#FF7900" stroke-width="2" />
+              <circle cx="90" cy="90" r="56" stroke="#FFF4E6" stroke-width="1.5" />
+              <circle cx="90" cy="90" r="32" stroke="#FF7900" stroke-width="1.5" />
+            </svg>
 
-          @if (activeTab() === 'login') {
-            <form
-              [formGroup]="loginForm"
-              (ngSubmit)="submitLogin()"
-              class="space-y-4 animate-fade-in"
-              novalidate
-            >
-              <div>
-                <label
-                  for="login-telephone"
-                  class="mb-1.5 block text-xs font-semibold text-[#14305C]"
-                >
-                  Numéro de téléphone
-                </label>
-                <input
-                  id="login-telephone"
-                  type="tel"
-                  formControlName="telephone"
-                  autocomplete="tel"
-                  placeholder="+22670000001"
-                  class="w-full rounded-xl border border-[#14305C]/15 bg-[#FFF4E6]/35 px-4 py-3 text-sm font-medium text-[#1F2937] tabular-nums placeholder:text-[#1F2937]/35 focus:border-[#FF7900] focus:bg-white focus:outline-none"
+            <div class="relative z-10 flex items-center gap-3">
+              <svg
+                width="42"
+                height="42"
+                viewBox="0 0 32 32"
+                fill="none"
+                aria-hidden="true"
+                class="shrink-0 shadow-sm rounded-xl"
+              >
+                <rect width="32" height="32" rx="9" fill="#FF7900" />
+                <path
+                  d="M9.5 22V10L16.5 18.5V10M16.5 22L22.5 14"
+                  stroke="#FFFFFF"
+                  stroke-width="2.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
                 />
-              </div>
-
+                <circle cx="22.5" cy="10.5" r="2.2" fill="#FFF4E6" />
+              </svg>
               <div>
-                <label
-                  for="login-password"
-                  class="mb-1.5 block text-xs font-semibold text-[#14305C]"
-                >
-                  Mot de passe
-                </label>
-                <div class="relative">
+                <h1 class="text-[24px] font-extrabold leading-none tracking-tight text-white">
+                  NOODO
+                </h1>
+                <p class="mt-1 text-xs font-medium text-white/75">Burkina Faso · FCFA</p>
+              </div>
+            </div>
+
+            <p class="relative z-10 mt-4 text-[15px] font-semibold leading-snug text-white/95">
+              Pilotez vos recettes, dépenses et objectifs en toute simplicité.
+            </p>
+          </section>
+
+          <section class="p-5">
+            <div class="mb-5 grid grid-cols-2 gap-1 rounded-xl bg-[#FFF4E6] p-1">
+              <button
+                type="button"
+                (click)="switchTab('login')"
+                class="min-h-[42px] rounded-lg px-3 text-sm font-semibold transition-all duration-150 whitespace-nowrap"
+                [class]="
+                  activeTab() === 'login'
+                    ? 'bg-[#14305C] text-white shadow-sm'
+                    : 'text-[#14305C]/70 hover:text-[#14305C]'
+                "
+              >
+                Connexion
+              </button>
+              <button
+                type="button"
+                (click)="switchTab('register')"
+                class="min-h-[42px] rounded-lg px-3 text-sm font-semibold transition-all duration-150 whitespace-nowrap"
+                [class]="
+                  activeTab() === 'register'
+                    ? 'bg-[#14305C] text-white shadow-sm'
+                    : 'text-[#14305C]/70 hover:text-[#14305C]'
+                "
+              >
+                Inscription
+              </button>
+            </div>
+
+            @if (activeTab() === 'login') {
+              <form
+                [formGroup]="loginForm"
+                (ngSubmit)="submitLogin()"
+                class="space-y-4 animate-fade-in"
+                novalidate
+              >
+                <div>
+                  <label
+                    for="login-telephone"
+                    class="mb-1.5 block text-xs font-semibold text-[#14305C]"
+                  >
+                    Numéro de téléphone
+                  </label>
                   <input
-                    id="login-password"
-                    [type]="showPassword() ? 'text' : 'password'"
-                    formControlName="motDePasse"
-                    autocomplete="current-password"
-                    placeholder="Votre mot de passe"
-                    class="w-full rounded-xl border border-[#14305C]/15 bg-[#FFF4E6]/35 px-4 py-3 pr-12 text-sm font-medium text-[#1F2937] placeholder:text-[#1F2937]/35 focus:border-[#FF7900] focus:bg-white focus:outline-none"
+                    id="login-telephone"
+                    type="tel"
+                    formControlName="telephone"
+                    autocomplete="tel"
+                    placeholder="+226 70 00 00 01"
+                    class="w-full rounded-xl border border-[#14305C]/15 bg-[#FFF4E6]/35 px-4 py-3 text-sm font-medium text-[#1F2937] tabular-nums placeholder:text-[#1F2937]/35 focus:border-[#FF7900] focus:bg-white focus:outline-none"
                   />
+                </div>
+
+                <div>
+                  <label
+                    for="login-password"
+                    class="mb-1.5 block text-xs font-semibold text-[#14305C]"
+                  >
+                    Mot de passe
+                  </label>
+                  <div class="relative">
+                    <input
+                      id="login-password"
+                      [type]="showPassword() ? 'text' : 'password'"
+                      formControlName="motDePasse"
+                      autocomplete="current-password"
+                      placeholder="••••••••"
+                      class="w-full rounded-xl border border-[#14305C]/15 bg-[#FFF4E6]/35 px-4 py-3 pr-12 text-sm font-medium text-[#1F2937] placeholder:text-[#1F2937]/35 focus:border-[#FF7900] focus:bg-white focus:outline-none"
+                    />
                   <button
                     type="button"
                     (click)="showPassword.set(!showPassword())"
@@ -277,12 +278,13 @@ type AuthTab = 'login' | 'register';
               </button>
             </form>
           }
+          </section>
         </div>
 
-        <p class="mt-5 px-2 text-center text-[11px] leading-relaxed text-[#14305C]/65">
+        <p class="mt-4 px-2 text-center text-[11px] leading-relaxed text-[#14305C]/65">
           Application déclarative de suivi de trésorerie en FCFA. Aucun paiement réel ni prélèvement bancaire n’est effectué.
         </p>
-      </section>
+      </div>
     </div>
   `,
 })
@@ -299,8 +301,8 @@ export class AuthPage {
   readonly showPassword = signal<boolean>(false);
 
   readonly loginForm = this.fb.nonNullable.group({
-    telephone: ['+22670000001', [Validators.required]],
-    motDePasse: ['Qualiser2026', [Validators.required]],
+    telephone: ['', [Validators.required]],
+    motDePasse: ['', [Validators.required]],
   });
 
   readonly registerForm = this.fb.nonNullable.group({

@@ -1,5 +1,7 @@
-import {ChangeDetectionStrategy, Component, inject} from '@angular/core';
-import {Router, RouterLink} from '@angular/router';
+import {ChangeDetectionStrategy, Component, computed, inject} from '@angular/core';
+import {toSignal} from '@angular/core/rxjs-interop';
+import {NavigationEnd, Router, RouterLink} from '@angular/router';
+import {filter, map, startWith} from 'rxjs';
 import {AuthStore} from '../services/auth';
 import {NetworkQueue} from '../services/network-queue';
 import {Toast} from '../services/toast';
@@ -12,31 +14,57 @@ import {Toast} from '../services/toast';
     <header
       class="sticky top-0 z-30 flex h-[60px] items-center justify-between bg-[#14305C] px-4 text-white shadow-sm"
     >
-      <a
-        routerLink="/accueil"
-        class="flex items-center gap-2 whitespace-nowrap shrink-0"
-        aria-label="NOODO Accueil"
-      >
-        <svg
-          width="28"
-          height="28"
-          viewBox="0 0 32 32"
-          fill="none"
-          aria-hidden="true"
-          class="shrink-0"
+      <div class="flex items-center gap-1.5 whitespace-nowrap shrink-0">
+        @if (isSecondaryPage()) {
+          <button
+            type="button"
+            (click)="goBack()"
+            aria-label="Retour à l'accueil"
+            title="Retour à l'accueil"
+            class="-ml-1.5 flex h-10 w-10 items-center justify-center rounded-full text-white transition-colors hover:bg-white/10 active:scale-95"
+          >
+            <svg
+              class="h-5 w-5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <line x1="19" y1="12" x2="5" y2="12" />
+              <polyline points="12 19 5 12 12 5" />
+            </svg>
+          </button>
+        }
+
+        <a
+          routerLink="/accueil"
+          class="flex items-center gap-2 whitespace-nowrap shrink-0"
+          aria-label="NOODO Accueil"
         >
-          <rect width="32" height="32" rx="9" fill="#FF7900" />
-          <path
-            d="M9.5 22V10L16.5 18.5V10M16.5 22L22.5 14"
-            stroke="#FFFFFF"
-            stroke-width="2.6"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          />
-          <circle cx="22.5" cy="10.5" r="2.2" fill="#FFF4E6" />
-        </svg>
-        <span class="text-[19px] font-extrabold tracking-tight text-white">NOODO</span>
-      </a>
+          <svg
+            width="28"
+            height="28"
+            viewBox="0 0 32 32"
+            fill="none"
+            aria-hidden="true"
+            class="shrink-0"
+          >
+            <rect width="32" height="32" rx="9" fill="#FF7900" />
+            <path
+              d="M9.5 22V10L16.5 18.5V10M16.5 22L22.5 14"
+              stroke="#FFFFFF"
+              stroke-width="2.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <circle cx="22.5" cy="10.5" r="2.2" fill="#FFF4E6" />
+          </svg>
+          <span class="text-[19px] font-extrabold tracking-tight text-white">NOODO</span>
+        </a>
+      </div>
 
       <div class="flex items-center gap-2 shrink-0">
         <button
@@ -105,6 +133,24 @@ export class AppHeader {
   private readonly auth = inject(AuthStore);
   private readonly router = inject(Router);
   private readonly toast = inject(Toast);
+
+  private readonly currentUrl = toSignal(
+    this.router.events.pipe(
+      filter((e): e is NavigationEnd => e instanceof NavigationEnd),
+      map((e) => e.urlAfterRedirects),
+      startWith(this.router.url),
+    ),
+    {initialValue: this.router.url},
+  );
+
+  readonly isSecondaryPage = computed(() => {
+    const url = this.currentUrl().split('?')[0].split('#')[0];
+    return url !== '/accueil' && url !== '/' && url !== '';
+  });
+
+  goBack(): void {
+    void this.router.navigate(['/accueil']);
+  }
 
   toggleNetwork(): void {
     this.network.toggleOnlineMode();
