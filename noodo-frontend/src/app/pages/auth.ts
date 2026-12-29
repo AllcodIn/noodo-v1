@@ -17,47 +17,18 @@ type AuthTab = 'login' | 'register';
     <div class="flex min-h-screen items-center justify-center bg-[#FFF4E6] px-4 py-8">
       <div class="w-full max-w-[388px]">
         <div class="overflow-hidden rounded-2xl bg-white shadow-[0_14px_36px_rgba(20,48,92,0.1)]">
-          <section class="relative overflow-hidden bg-[#14305C] px-6 py-6 text-white">
-            <svg
-              class="pointer-events-none absolute -right-10 -top-10 h-36 w-36 opacity-15"
-              viewBox="0 0 180 180"
-              fill="none"
-              aria-hidden="true"
-            >
-              <circle cx="90" cy="90" r="80" stroke="#FF7900" stroke-width="2" />
-              <circle cx="90" cy="90" r="56" stroke="#FFF4E6" stroke-width="1.5" />
-              <circle cx="90" cy="90" r="32" stroke="#FF7900" stroke-width="1.5" />
-            </svg>
-
-            <div class="relative z-10 flex items-center gap-3">
-              <svg
-                width="42"
-                height="42"
-                viewBox="0 0 32 32"
-                fill="none"
-                aria-hidden="true"
-                class="shrink-0 shadow-sm rounded-xl"
-              >
-                <rect width="32" height="32" rx="9" fill="#FF7900" />
-                <path
-                  d="M9.5 22V10L16.5 18.5V10M16.5 22L22.5 14"
-                  stroke="#FFFFFF"
-                  stroke-width="2.6"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                />
-                <circle cx="22.5" cy="10.5" r="2.2" fill="#FFF4E6" />
-              </svg>
-              <div>
-                <h1 class="text-[24px] font-extrabold leading-none tracking-tight text-white">
-                  NOODO
-                </h1>
-                <p class="mt-1 text-xs font-medium text-white/75">Burkina Faso · FCFA</p>
-              </div>
-            </div>
-
-            <p class="relative z-10 mt-4 text-[15px] font-semibold leading-snug text-white/95">
+          <section class="flex flex-col items-center px-6 pb-2 pt-7 text-center">
+            <img
+              src="/assets/logo-clair.png"
+              alt="NOODO"
+              class="h-10 w-auto max-w-[230px] object-contain"
+              referrerpolicy="no-referrer"
+            />
+            <p class="mt-2.5 text-[13px] font-medium leading-snug text-[#14305C]/75">
               Pilotez vos recettes, dépenses et objectifs en toute simplicité.
+            </p>
+            <p class="mt-1 text-[11px] font-medium text-[#14305C]/50">
+              Burkina Faso · FCFA
             </p>
           </section>
 

@@ -5,8 +5,7 @@
     "packageManager": "npm",
     "schematicCollections": [
       "angular-eslint"
-    ],
-    "analytics": "7a4fcc2b-3ea7-4aa4-bdf6-19b8bc467de7"
+    ]
   },
   "newProjectRoot": "projects",
   "projects": {

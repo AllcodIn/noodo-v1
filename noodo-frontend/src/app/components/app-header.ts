@@ -41,28 +41,15 @@ import {Toast} from '../services/toast';
 
         <a
           routerLink="/accueil"
-          class="flex items-center gap-2 whitespace-nowrap shrink-0"
+          class="flex items-center whitespace-nowrap shrink-0"
           aria-label="NOODO Accueil"
         >
-          <svg
-            width="28"
-            height="28"
-            viewBox="0 0 32 32"
-            fill="none"
-            aria-hidden="true"
-            class="shrink-0"
-          >
-            <rect width="32" height="32" rx="9" fill="#FF7900" />
-            <path
-              d="M9.5 22V10L16.5 18.5V10M16.5 22L22.5 14"
-              stroke="#FFFFFF"
-              stroke-width="2.6"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-            <circle cx="22.5" cy="10.5" r="2.2" fill="#FFF4E6" />
-          </svg>
-          <span class="text-[19px] font-extrabold tracking-tight text-white">NOODO</span>
+          <img
+            src="/assets/logo-sombre.png"
+            alt="NOODO"
+            class="h-[22px] w-auto max-w-[126px] object-contain shrink-0"
+            referrerpolicy="no-referrer"
+          />
         </a>
       </div>
 
