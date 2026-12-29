@@ -6,10 +6,13 @@ import {
   inject,
   signal,
 } from '@angular/core';
+import {FormBuilder, ReactiveFormsModule, Validators} from '@angular/forms';
 import {RouterLink} from '@angular/router';
 import {firstValueFrom} from 'rxjs';
+import {BottomSheet} from '../components/bottom-sheet';
 import {OperationFormSheet} from '../components/operation-form-sheet';
 import {
+  CATEGORIES_PAYE,
   DashboardResponse,
   Periode,
   SensOperation,
@@ -17,16 +20,18 @@ import {
 import {AuthStore} from '../services/auth';
 import {NetworkQueue} from '../services/network-queue';
 import {NoodoApi} from '../services/noodo-api';
+import {Toast} from '../services/toast';
 import {
   clampPercent,
   extractApiError,
   formatFcfa,
   formatNiveauAlerte,
+  toIntFcfa,
 } from '../utils/format';
 
 @Component({
   selector: 'app-accueil',
-  imports: [RouterLink, OperationFormSheet],
+  imports: [RouterLink, ReactiveFormsModule, BottomSheet, OperationFormSheet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="space-y-4 animate-fade-in">
@@ -222,14 +227,19 @@ import {
         </section>
 
         <section class="space-y-2.5">
-          <div class="flex items-center justify-between px-0.5">
+          <div class="flex items-center justify-between gap-2 px-0.5">
             <h2 class="text-sm font-bold text-[#14305C]">Alertes budget</h2>
-            <a
-              routerLink="/journal"
-              class="text-xs font-semibold text-[#1D4E9E] hover:underline whitespace-nowrap"
+            <button
+              type="button"
+              (click)="openBudgetSheet()"
+              class="inline-flex min-h-[34px] items-center gap-1 rounded-xl bg-white px-3 text-xs font-bold text-[#14305C] shadow-sm transition-colors hover:bg-[#14305C]/5 active:scale-95 whitespace-nowrap"
             >
-              Voir le journal
-            </a>
+              <svg class="h-3.5 w-3.5 text-[#FF7900]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+              <span>Définir un budget</span>
+            </button>
           </div>
 
           @if (loading() && !dashboard()) {
@@ -254,7 +264,7 @@ import {
                     </h3>
                     <span
                       class="shrink-0 text-xs font-bold tabular-nums"
-                      [class]="isCritical(alerte.niveau) ? 'text-[#B91C1C]' : 'text-[#C2410C]'"
+                      [class]="isCritical(alerte.niveau, alerte.pourcentage) ? 'text-[#B91C1C]' : 'text-[#C2410C]'"
                     >
                       {{ formatNiveau(alerte.niveau) }} · {{ clamp(alerte.pourcentage) }} %
                     </span>
@@ -265,9 +275,9 @@ import {
                       class="h-full rounded-full transition-all duration-300"
                       [style.width.%]="clamp(alerte.pourcentage)"
                       [class]="
-                        isCritical(alerte.niveau)
+                        isCritical(alerte.niveau, alerte.pourcentage)
                           ? 'bg-[#DC2626]'
-                          : isWarning(alerte.niveau)
+                          : isWarning(alerte.niveau, alerte.pourcentage)
                             ? 'bg-[#FF7900]'
                             : 'bg-[#1D4E9E]'
                       "
@@ -322,13 +332,122 @@ import {
       (closed)="sheetOpen.set(false)"
       (saved)="onOperationSaved($event)"
     />
+
+    <app-bottom-sheet
+      [open]="budgetOpen()"
+      title="Définir un budget"
+      subtitle="Alertes automatiques à 80 % (orange) et 100 % (rouge)"
+      (closed)="closeBudgetSheet()"
+    >
+      <form [formGroup]="budgetForm" (ngSubmit)="submitBudget()" class="space-y-4 pb-2" novalidate>
+        <div>
+          <span class="mb-1.5 block text-xs font-semibold text-[#14305C]">
+            Choisir une catégorie de dépense
+          </span>
+          <div class="flex flex-wrap gap-1.5">
+            @for (cat of categoriesPaye; track cat) {
+              <button
+                type="button"
+                (click)="budgetForm.controls.categorie.setValue(cat)"
+                class="min-h-[34px] rounded-xl px-3 py-1.5 text-xs font-semibold transition-all duration-150 whitespace-nowrap"
+                [class]="
+                  budgetForm.controls.categorie.value === cat
+                    ? 'bg-[#1D4E9E] text-white shadow-sm'
+                    : 'bg-[#FFF4E6] text-[#14305C] hover:bg-[#14305C]/10'
+                "
+              >
+                {{ cat }}
+              </button>
+            }
+          </div>
+        </div>
+
+        <div>
+          <label for="bdg-cat" class="mb-1.5 block text-xs font-semibold text-[#14305C]">
+            Catégorie
+          </label>
+          <input
+            id="bdg-cat"
+            type="text"
+            formControlName="categorie"
+            placeholder="Ex. Marchandises"
+            class="w-full rounded-xl border border-[#14305C]/15 bg-[#FFF4E6]/35 px-4 py-3 text-sm text-[#1F2937] placeholder:text-[#1F2937]/35 focus:border-[#FF7900] focus:bg-white focus:outline-none"
+          />
+        </div>
+
+        <div>
+          <label for="bdg-plafond" class="mb-1.5 block text-xs font-semibold text-[#14305C]">
+            Plafond de dépense (FCFA entier)
+          </label>
+          <div class="relative">
+            <input
+              id="bdg-plafond"
+              type="text"
+              inputmode="numeric"
+              formControlName="plafondFcfa"
+              placeholder="Ex. 50000"
+              class="w-full rounded-xl border border-[#14305C]/15 bg-[#FFF4E6]/35 px-4 py-3.5 pr-16 text-lg font-bold text-[#14305C] tabular-nums focus:border-[#FF7900] focus:bg-white focus:outline-none"
+            />
+            <span class="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold text-[#14305C]/60">
+              FCFA
+            </span>
+          </div>
+
+          @if (budgetPreview() > 0) {
+            <div class="mt-2.5 grid grid-cols-2 gap-2 text-[11px]">
+              <div class="rounded-xl bg-[#FFF4E6] px-3 py-2">
+                <p class="font-semibold text-[#C2410C]">Alerte 80 % (orange)</p>
+                <p class="mt-0.5 font-bold tabular-nums text-[#14305C]">
+                  {{ formatAmount(budgetWarnThreshold()) }}
+                </p>
+              </div>
+              <div class="rounded-xl bg-red-50 px-3 py-2">
+                <p class="font-semibold text-[#B91C1C]">Alerte 100 % (rouge)</p>
+                <p class="mt-0.5 font-bold tabular-nums text-[#14305C]">
+                  {{ formatAmount(budgetPreview()) }}
+                </p>
+              </div>
+            </div>
+          }
+        </div>
+
+        @if (budgetError()) {
+          <div
+            role="alert"
+            class="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-800"
+          >
+            {{ budgetError() }}
+          </div>
+        }
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <button
+            type="button"
+            (click)="closeBudgetSheet()"
+            class="min-h-[46px] rounded-xl bg-[#FFF4E6] px-4 text-sm font-bold text-[#14305C]"
+          >
+            Annuler
+          </button>
+          <button
+            type="submit"
+            [disabled]="savingBudget()"
+            class="min-h-[46px] rounded-xl bg-[#FF7900] px-4 text-sm font-bold text-white hover:bg-[#E56C00] disabled:opacity-60"
+          >
+            {{ savingBudget() ? 'Envoi…' : 'Enregistrer' }}
+          </button>
+        </div>
+      </form>
+    </app-bottom-sheet>
   `,
 })
 export class AccueilPage {
+  private readonly fb = inject(FormBuilder);
   readonly auth = inject(AuthStore);
   readonly network = inject(NetworkQueue);
   private readonly api = inject(NoodoApi);
+  private readonly toast = inject(Toast);
 
+  readonly categoriesPaye = CATEGORIES_PAYE;
   readonly periodes: {value: Periode; label: string}[] = [
     {value: 'JOUR', label: 'Jour'},
     {value: 'SEMAINE', label: 'Semaine'},
@@ -342,12 +461,28 @@ export class AccueilPage {
   readonly sheetOpen = signal<boolean>(false);
   readonly sheetSens = signal<SensOperation>('RECU');
 
+  readonly budgetOpen = signal<boolean>(false);
+  readonly savingBudget = signal<boolean>(false);
+  readonly budgetError = signal<string>('');
+  readonly budgetAmountText = signal<string>('');
+
   readonly alertes = computed(() => this.dashboard()?.alertesBudget ?? []);
   readonly activePeriodeLabel = computed(
     () => this.periodes.find((p) => p.value === this.periode())?.label ?? 'Mois',
   );
+  readonly budgetPreview = computed(() => toIntFcfa(this.budgetAmountText()));
+  readonly budgetWarnThreshold = computed(() => Math.round(this.budgetPreview() * 0.8));
+
+  readonly budgetForm = this.fb.nonNullable.group({
+    categorie: [CATEGORIES_PAYE[0] as string, [Validators.required]],
+    plafondFcfa: ['', [Validators.required]],
+  });
 
   constructor() {
+    this.budgetForm.controls.plafondFcfa.valueChanges.subscribe((val) => {
+      this.budgetAmountText.set(val);
+    });
+
     effect(() => {
       const _syncVersion = this.network.syncVersion();
       if (_syncVersion >= 0) {
@@ -407,13 +542,70 @@ export class AccueilPage {
     return formatNiveauAlerte(niveau);
   }
 
-  isCritical(niveau: string): boolean {
-    const u = String(niveau ?? '').toUpperCase();
-    return ['CRITIQUE', 'DEPASSE', 'DANGER', 'ROUGE'].includes(u);
+  openBudgetSheet(): void {
+    this.budgetError.set('');
+    this.budgetAmountText.set('');
+    this.budgetForm.reset({
+      categorie: CATEGORIES_PAYE[0],
+      plafondFcfa: '',
+    });
+    this.budgetOpen.set(true);
   }
 
-  isWarning(niveau: string): boolean {
+  closeBudgetSheet(): void {
+    this.budgetOpen.set(false);
+    this.budgetError.set('');
+  }
+
+  async submitBudget(): Promise<void> {
+    this.budgetError.set('');
+
+    if (!this.network.isOnline()) {
+      this.budgetError.set(
+        'La définition d’un budget nécessite une connexion active. Passez en ligne pour continuer.',
+      );
+      return;
+    }
+
+    const categorie = this.budgetForm.controls.categorie.value.trim();
+    const plafondFcfa = toIntFcfa(this.budgetForm.controls.plafondFcfa.value);
+
+    if (!categorie) {
+      this.budgetError.set('Veuillez choisir ou saisir une catégorie.');
+      return;
+    }
+    if (plafondFcfa <= 0) {
+      this.budgetError.set('Saisissez un plafond entier supérieur à 0 FCFA.');
+      return;
+    }
+
+    this.savingBudget.set(true);
+    try {
+      await firstValueFrom(this.api.createBudget({categorie, plafondFcfa}));
+      this.toast.success(
+        `Budget « ${categorie} » fixé à ${formatFcfa(plafondFcfa)}.`,
+      );
+      this.closeBudgetSheet();
+      await this.loadDashboard();
+    } catch (err) {
+      this.budgetError.set(
+        extractApiError(err, "Impossible d'enregistrer ce budget."),
+      );
+    } finally {
+      this.savingBudget.set(false);
+    }
+  }
+
+  isCritical(niveau: string, pourcentage = 0): boolean {
     const u = String(niveau ?? '').toUpperCase();
-    return ['ALERTE', 'ATTENTION', 'AVERTISSEMENT', 'WARNING', 'ORANGE'].includes(u);
+    return ['CRITIQUE', 'DEPASSE', 'DANGER', 'ROUGE'].includes(u) || pourcentage >= 100;
+  }
+
+  isWarning(niveau: string, pourcentage = 0): boolean {
+    const u = String(niveau ?? '').toUpperCase();
+    return (
+      ['ALERTE', 'ATTENTION', 'AVERTISSEMENT', 'WARNING', 'ORANGE'].includes(u) ||
+      pourcentage >= 80
+    );
   }
 }

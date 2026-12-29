@@ -143,3 +143,39 @@ export const MOYENS_PAIEMENT = [
   'Wave',
   'Virement',
 ] as const;
+
+export type TiersType = 'CLIENT' | 'FOURNISSEUR';
+export type TiersFormule = 'SUR_PLACE' | 'TRAITEUR' | 'ABONNEMENT';
+
+export interface Tiers {
+  id: number | string;
+  type: TiersType;
+  nom: string;
+  telephone?: string;
+  formule?: TiersFormule;
+}
+
+export interface CreateTiersPayload {
+  type: TiersType;
+  nom: string;
+  telephone: string;
+  formule: TiersFormule;
+}
+
+export interface CreateFacturePayload {
+  tiersId: number | string;
+  reference: string;
+  echeance: string;
+  montantTotal: number;
+}
+
+export interface CreateBudgetPayload {
+  categorie: string;
+  plafondFcfa: number;
+}
+
+export const FORMULES_TIERS: readonly {value: TiersFormule; label: string}[] = [
+  {value: 'SUR_PLACE', label: 'Sur place'},
+  {value: 'TRAITEUR', label: 'Traiteur'},
+  {value: 'ABONNEMENT', label: 'Abonnement'},
+];

@@ -4,8 +4,11 @@ import {Observable} from 'rxjs';
 import {
   AuthResponse,
   ContrepassationPayload,
+  CreateBudgetPayload,
+  CreateFacturePayload,
   CreateNoeudPayload,
   CreateOperationPayload,
+  CreateTiersPayload,
   DashboardResponse,
   Facture,
   LoginPayload,
@@ -14,6 +17,8 @@ import {
   Periode,
   RegisterPayload,
   ReglementPayload,
+  Tiers,
+  TiersType,
   VersementPayload,
 } from '../models/noodo.models';
 import {API_BASE_URL} from './api.interceptor';
@@ -36,6 +41,10 @@ export class NoodoApi {
     });
   }
 
+  createBudget(payload: CreateBudgetPayload): Observable<unknown> {
+    return this.http.post<unknown>(`${API_BASE_URL}/budgets`, payload);
+  }
+
   getOperations(): Observable<Operation[]> {
     return this.http.get<Operation[]>(`${API_BASE_URL}/operations`);
   }
@@ -54,8 +63,25 @@ export class NoodoApi {
     );
   }
 
+  getTiers(type?: TiersType): Observable<Tiers[]> {
+    if (type) {
+      return this.http.get<Tiers[]>(`${API_BASE_URL}/tiers`, {
+        params: {type},
+      });
+    }
+    return this.http.get<Tiers[]>(`${API_BASE_URL}/tiers`);
+  }
+
+  createTiers(payload: CreateTiersPayload): Observable<Tiers> {
+    return this.http.post<Tiers>(`${API_BASE_URL}/tiers`, payload);
+  }
+
   getFactures(): Observable<Facture[]> {
     return this.http.get<Facture[]>(`${API_BASE_URL}/factures`);
+  }
+
+  createFacture(payload: CreateFacturePayload): Observable<Facture> {
+    return this.http.post<Facture>(`${API_BASE_URL}/factures`, payload);
   }
 
   enregistrerReglement(
