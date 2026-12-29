@@ -1,78 +1,142 @@
-:root {
-  --bg-creme: #FFF4E6;
-  --texte: #1F2937;
-  --bleu-nuit: #14305C;
-  --bleu-royal: #1D4E9E;
-  --orange: #FF7900;
-  --blanc: #FFFFFF;
+@import url('https://fonts.googleapis.com/icon?family=Material+Icons');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --color-noodo-cream: #FFF4E6;
+  --color-noodo-navy: #14305C;
+  --color-noodo-royal: #1D4E9E;
+  --color-noodo-orange: #FF7900;
+  --color-noodo-orange-hover: #E56C00;
+  --color-noodo-ink: #1F2937;
 }
 
-* { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+@layer base {
+  html,
+  body {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    background-color: #0B1628;
+    color: #1F2937;
+    margin: 0;
+    padding: 0;
+    min-height: 100dvh;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
 
-body {
-  margin: 0;
-  background-color: #E5E7EB;
-  color: var(--texte);
-  display: flex;
-  justify-content: center;
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    font-family: inherit;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid #FF7900;
+    outline-offset: 2px;
+  }
 }
 
-app-root {
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.noodo-shell {
   width: 100%;
-  max-width: 430px; /* Format smartphone mobile-first */
-  min-height: 100vh;
-  background-color: var(--bg-creme);
-  box-shadow: 0 0 20px rgba(0,0,0,0.12);
+  max-width: 420px;
+  min-height: 100dvh;
+  background-color: #FFF4E6;
+  position: relative;
   display: flex;
   flex-direction: column;
-  padding-bottom: 70px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
 }
 
-.header {
-  background: var(--bleu-nuit);
-  color: var(--blanc);
-  padding: 16px;
-  font-weight: 700;
-  font-size: 18px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+.noodo-scroll::-webkit-scrollbar {
+  width: 4px;
 }
 
-.card {
-  background: var(--blanc);
-  border-radius: 12px;
-  padding: 16px;
-  margin: 12px 16px;
-  border: 1.5px solid #E5E7EB;
+.noodo-scroll::-webkit-scrollbar-track {
+  background: transparent;
 }
 
-.btn {
-  width: 100%;
-  min-height: 48px;
-  border: none;
-  border-radius: 10px;
-  font-weight: 700;
-  font-size: 15px;
-  cursor: pointer;
-  padding: 12px;
+.noodo-scroll::-webkit-scrollbar-thumb {
+  background: rgba(20, 48, 92, 0.16);
+  border-radius: 9999px;
 }
 
-.btn-orange { background: var(--orange); color: var(--blanc); }
-.btn-bleu { background: var(--bleu-royal); color: var(--blanc); }
-.btn-outline { background: var(--blanc); color: var(--bleu-nuit); border: 2px solid var(--bleu-nuit); }
-
-input, select {
-  width: 100%;
-  min-height: 48px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  border: 1.5px solid var(--bleu-nuit);
-  font-size: 16px;
-  margin-top: 6px;
-  margin-bottom: 14px;
+@keyframes noodo-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
-.badge-orange { background: #FFEDD5; color: #9A3412; padding: 6px 10px; border-radius: 8px; font-weight: 700; font-size: 13px; }
-.badge-rouge { background: #FEE2E2; color: #991B1B; padding: 6px 10px; border-radius: 8px; font-weight: 700; font-size: 13px; }
-.badge-vert { background: #DCFCE7; color: #14532D; padding: 6px 10px; border-radius: 8px; font-weight: 700; font-size: 13px; }
+@keyframes noodo-sheet-in {
+  from {
+    transform: translateY(100%);
+    opacity: 0.7;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes noodo-toast-in {
+  from {
+    transform: translate(-50%, -12px);
+    opacity: 0;
+  }
+  to {
+    transform: translate(-50%, 0);
+    opacity: 1;
+  }
+}
+
+@keyframes noodo-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-backdrop-in {
+  animation: noodo-backdrop-in 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-sheet-in {
+  animation: noodo-sheet-in 240ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-toast-in {
+  animation: noodo-toast-in 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-fade-in {
+  animation: noodo-fade-in 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-backdrop-in,
+  .animate-sheet-in,
+  .animate-toast-in,
+  .animate-fade-in {
+    animation: none;
+  }
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
